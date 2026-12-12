@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jennys Alles Tracker</title>
+<style>
+:root {
+  --brown:#70452f;
+  --dark:#493020;
+  --cream:#fff5e6;
+  --card:#ffffff;
+  --accent:#c99568;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  padding:18px;
+  background:var(--cream);
+  color:var(--dark);
+  font-family:Arial,sans-serif;
+}
+header {
+  text-align:center;
+  padding:18px 5px;
+}
+.dog {font-size:65px}
+h1 {font-size:25px;margin:5px 0}
+.subtitle {color:#896b55;font-size:13px}
+.datebox {
+  background:white;
+  padding:14px;
+  border-radius:15px;
+  margin-bottom:15px;
+}
+input {
+  font-size:16px;
+  padding:10px;
+  border:1px solid #d6b99f;
+  border-radius:9px;
+  width:100%;
+  color:var(--dark);
+}
+.card {
+  background:var(--card);
+  border-radius:17px;
+  padding:16px;
+  margin-bottom:13px;
+  box-shadow:0 3px 10px #70452f12;
+}
+.card h2 {font-size:17px;margin:0 0 12px}
+.value {
+  font-size:27px;
+  font-weight:bold;
+  margin:8px 0;
+}
+.unit {font-size:13px;color:#987b65}
+button {
+  background:var(--brown);
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:11px 15px;
+  font-size:14px;
+  margin-top:8px;
+}
+button.secondary {background:#d9b795;color:#493020}
+.controls {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.controls input {min-width:0;flex:1}
+.pipi {font-size:35px}
+.save {
+  width:100%;
+  padding:16px;
+  font-size:17px;
+  background:#70452f;
+}
+nav {
+  display:flex;
+  gap:8px;
+  margin:18px 0;
+}
+nav button {flex:1;margin:0;padding:12px 5px}
+.stats {line-height:1.9;font-size:14px}
+.small {font-size:12px;color:#987b65}
+.paws {text-align:center;letter-spacing:10px;color:#c99568}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="dog">🐕</div>
+  <h1>Jennys Alles Tracker</h1>
+  <div class="subtitle">by Floberhausen · Dein täglicher Dackel-Begleiter</div>
+  <div class="paws">🐾 🐾 🐾</div>
+</header>
+
+<div class="datebox">
+  <label for="date"><b>Dein Tracking-Tag</b></label>
+  <input type="date" id="date">
+</div>
+
+<div id="tracker">
+
+<div class="card">
+  <h2>🍎 Kalorien</h2>
+  <div class="controls">
+    <input id="calories" type="number" placeholder="Kalorien eingeben">
+    <span class="unit">kcal</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>👟 Schritte</h2>
+  <div class="controls">
+    <input id="steps" type="number" placeholder="Schritte eingeben">
+    <span class="unit">Schritte</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🚽 Pipi machen gegangen</h2>
+  <div class="value"><span id="pipi">0</span> ×</div>
+  <button onclick="changePipi(1)">+ 1 gezählt</button>
+  <button class="secondary" onclick="changePipi(-1)">− 1</button>
+</div>
+
+<div class="card">
+  <h2>📱 Screen Time</h2>
+  <div class="controls">
+    <input id="screen" type="number" step="0.1" placeholder="Stunden">
+    <span class="unit">Stunden</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🏋️ Workout Time</h2>
+  <div class="controls">
+    <input id="workout" type="number" step="0.1" placeholder="Minuten">
+    <span class="unit">Minuten</span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🧘 Yoga / Pilates</h2>
+  <div class="controls">
+    <input id="yoga" type="number" step="0.1" placeholder="Minuten">
+    <span class="unit">Minuten</span>
+  </div>
+</div>
+
+<button class="save" onclick="saveDay()">💾 Tag speichern</button>
+</div>
+
+<nav>
+  <button onclick="showStats('week')">Woche</button>
+  <button onclick="showStats('month')">Monat</button>
+</nav>
+
+<div class="card">
+  <h2>📊 Auswertung</h2>
+  <div id="stats" class="stats">
+    Noch keine gespeicherten Daten.
+  </div>
+</div>
+
+<div class="card">
+  <h2>🐾 Dackel-Tagebuch</h2>
+  <div id="history" class="stats">Noch keine Einträge.</div>
+</div>
+
+<script>
+const fields = ['calories','steps','pipi','screen','workout','yoga'];
+const dateInput = document.getElementById('date');
+dateInput.value = new Date().toLocaleDateString('en-CA');
+
+let data = JSON.parse(localStorage.getItem('jennyTracker') || '{}');
+
+function changePipi(amount) {
+  let el = document.getElementById('pipi');
+  el.textContent = Math.max(0,Number(el.textContent)+amount);
+}
+
+function loadDay() {
+  let d = data[dateInput.value] || {};
+  fields.forEach(id => {
+    document.getElementById(id).value =
+      id === 'pipi' ? '' : (d[id] ?? '');
+  });
+  document.getElementById('pipi').textContent = d.pipi || 0;
+}
+
+function saveDay() {
+  let entry = {};
+  fields.forEach(id => {
+    entry[id] = Number(
+      id === 'pipi'
+      ? document.getElementById('pipi').textContent
+      : document.getElementById(id).value
+    ) || 0;
+  });
+  data[dateInput.value] = entry;
+  localStorage.setItem('jennyTracker',JSON.stringify(data));
+  showStats('week');
+  showHistory();
+  alert('Tag gespeichert! 🐾');
+}
+
+function showStats(period) {
+  let now = new Date(dateInput.value+'T12:00:00');
+  let entries = Object.entries(data).filter(([date]) => {
+    let d = new Date(date+'T12:00:00');
+    if(period === 'week') {
+      let diff = (now-d)/86400000;
+      return diff >= 0 && diff < 7;
+    }
+    return d.getFullYear() === now.getFullYear()
+      && d.getMonth() === now.getMonth();
+  });
+
+  if(!entries.length) {
+    document.getElementById('stats').textContent =
+      'Noch keine Daten für diesen Zeitraum.';
+    return;
+  }
+
+  let labels = {
+    calories:'Kalorien (kcal)',
+    steps:'Schritte',
+    pipi:'Pipi-Gänge',
+    screen:'Screen Time (Std.)',
+    workout:'Workout (Min.)',
+    yoga:'Yoga/Pilates (Min.)'
+  };
+
+  let html = '<b>'+entries.length+' erfasste Tage</b><br>';
+  Object.keys(labels).forEach(key => {
+    let sum = entries.reduce((s,e)=>s+(e[1][key]||0),0);
+    html += labels[key]+': '+sum.toFixed(1)+
+      ' gesamt · Ø '+(sum/entries.length).toFixed(1)+'<br>';
+  });
+  document.getElementById('stats').innerHTML = html;
+}
+
+function showHistory() {
+  let entries = Object.entries(data).sort((a,b)=>b[0].localeCompare(a[0]));
+  document.getElementById('history').innerHTML =
+    entries.length ? entries.map(([date,d]) =>
+      date+': '+d.calories+' kcal · '+d.steps+
+      ' Schritte · '+d.pipi+' Pipi-Gänge'
+    ).join('<br>') : 'Noch keine Einträge.';
+}
+
+dateInput.addEventListener('change',()=>{
+  loadDay();
+  showStats('week');
+});
+
+loadDay();
+showStats('week');
+showHistory();
+</script>
+</body>
+</html>
